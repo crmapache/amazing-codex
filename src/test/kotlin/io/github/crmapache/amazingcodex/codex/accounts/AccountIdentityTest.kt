@@ -51,6 +51,9 @@ class AccountIdentityTest {
         assertEquals("API key …WXYZ", who.email)
         // Filed by a fingerprint of the whole key, so two keys ending alike are two accounts.
         assertTrue(who.orgUuid.startsWith("key-") && who.orgUuid.length == "key-".length + 16, who.orgUuid)
+        // The exact fingerprint, worked out apart from the plugin: the first eight bytes of SHA-256 over the key,
+        // in lowercase hex. The register keeps it, so a fingerprint that drifted would make a key read as new.
+        assertEquals("key-1c7f55383f726e26", who.orgUuid)
         val twin = AccountIdentity.read(auth("""{"OPENAI_API_KEY":"sk-proj-zzzzzzWXYZ"}"""))
         assertEquals("API key …WXYZ", twin.email)
         assertTrue(twin.orgUuid != who.orgUuid)

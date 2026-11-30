@@ -4,6 +4,7 @@ import io.github.crmapache.amazingcodex.codex.HostOs
 import java.io.File
 import java.security.MessageDigest
 import java.util.Base64
+import java.util.HexFormat
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -103,9 +104,10 @@ internal object AccountIdentity {
     }
 
     /** Enough of a key's hash to tell keys apart in a record, and nothing that leads back to the key. */
-    private fun fingerprint(key: String): String =
-        MessageDigest.getInstance("SHA-256").digest(key.toByteArray(Charsets.UTF_8))
-            .take(FINGERPRINT_BYTES).joinToString("") { "%02x".format(it) }
+    private fun fingerprint(key: String): String {
+        val digest = MessageDigest.getInstance("SHA-256").digest(key.toByteArray(Charsets.UTF_8))
+        return HexFormat.of().formatHex(digest, 0, FINGERPRINT_BYTES)
+    }
 
     /** Codex's own words for the two ways in - the values its `forced_login_method` takes. */
     const val CHATGPT = "chatgpt"
