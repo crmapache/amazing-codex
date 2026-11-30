@@ -5,6 +5,10 @@ Marketplace and the IDE's update dialog show, so every release lists only its ow
 
 ## [Unreleased]
 
+## [0.3.4] - 2026-11-30
+
+- Changed: a small internal cleanup with no visible effect. In eight places the plugin turns a hash or a random id into text, for example to name the file that remembers a project's tabs, a picture kept to be opened from the panel, or the folder and the record of an added Codex account. Each place did it with formatting code of its own; they now all use the converter built into Java, which gives exactly the same text. New tests check several of these names character for character, so they cannot change between versions unnoticed. The plugin works exactly as before.
+
 ## [0.3.3] - 2026-11-27
 
 - Changed: a small internal cleanup with no visible effect. Two places in the plugin still called IDE functions that JetBrains has marked as outdated: looking up the project's folders when you open a folder named in the conversation, and re-reading the files Codex has changed. They now call the functions that took their place, which do exactly the same thing in every IDE version the plugin supports. The plugin works exactly as before.
@@ -199,7 +203,8 @@ Marketplace and the IDE's update dialog show, so every release lists only its ow
 - Added: search, prompt improvement, conversation titles and scenario writing run as short-lived,
   read-only Codex threads that leave nothing in the history.
 
-[Unreleased]: https://github.com/crmapache/amazing-codex/compare/0.3.3...HEAD
+[Unreleased]: https://github.com/crmapache/amazing-codex/compare/0.3.4...HEAD
+[0.3.4]: https://github.com/crmapache/amazing-codex/compare/0.3.3...0.3.4
 [0.3.3]: https://github.com/crmapache/amazing-codex/compare/0.3.2...0.3.3
 [0.3.2]: https://github.com/crmapache/amazing-codex/compare/0.3.1...0.3.2
 [0.3.1]: https://github.com/crmapache/amazing-codex/compare/0.3.0...0.3.1
