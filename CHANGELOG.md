@@ -5,6 +5,10 @@ Marketplace and the IDE's update dialog show, so every release lists only its ow
 
 ## [Unreleased]
 
+## [0.3.6] - 2026-12-04
+
+- Changed: a small internal cleanup with no visible effect. Two features ask Codex a one-off question in the background: the search through your conversations with AI, and writing a new scenario from a sentence. Each of them read Codex's answer with its own copy of the same code; they now share one, so both read the answer the same way, and new tests check that reading on its own. The plugin works exactly as before.
+
 ## [0.3.5] - 2026-12-02
 
 - Changed: a small maintenance update with no visible effect. The plugin is now built with Gradle 9.5.1, the bugfix release of the build tool it was built with before, and the project's Gradle wrapper now checks the downloaded build tool against its published checksum before running it. The code that ships in the plugin compiles to exactly the same classes as before. The plugin works exactly as before.
@@ -207,7 +211,8 @@ Marketplace and the IDE's update dialog show, so every release lists only its ow
 - Added: search, prompt improvement, conversation titles and scenario writing run as short-lived,
   read-only Codex threads that leave nothing in the history.
 
-[Unreleased]: https://github.com/crmapache/amazing-codex/compare/0.3.5...HEAD
+[Unreleased]: https://github.com/crmapache/amazing-codex/compare/0.3.6...HEAD
+[0.3.6]: https://github.com/crmapache/amazing-codex/compare/0.3.5...0.3.6
 [0.3.5]: https://github.com/crmapache/amazing-codex/compare/0.3.4...0.3.5
 [0.3.4]: https://github.com/crmapache/amazing-codex/compare/0.3.3...0.3.4
 [0.3.3]: https://github.com/crmapache/amazing-codex/compare/0.3.2...0.3.3
