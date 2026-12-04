@@ -1,6 +1,7 @@
 package io.github.crmapache.amazingcodex.scenario
 
 import io.github.crmapache.amazingcodex.codex.CommandHint
+import io.github.crmapache.amazingcodex.codex.OneOffAnswer
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -196,7 +197,7 @@ class ScenarioAuthorTest {
         val text = "Here you go:\n```json\n{\"name\":\"R\",\"stages\":[{\"title\":\"T\",\"cards\":[{\"prompt\":\"do it\"}]}]}\n```"
 
         assertEquals("R", ScenarioAuthor.parse(text)?.name)
-        assertNull(ScenarioAuthor.errorIn(text))
+        assertNull(OneOffAnswer.errorIn(text))
     }
 
     @Test
@@ -220,7 +221,7 @@ class ScenarioAuthorTest {
 
         val failed = """{"type":"result","subtype":"error","is_error":true,"result":"Credit balance is too low"}"""
         assertNull(ScenarioAuthor.parse(failed))
-        assertEquals("Credit balance is too low", ScenarioAuthor.errorIn(failed))
+        assertEquals("Credit balance is too low", OneOffAnswer.errorIn(failed))
     }
 
     /**

@@ -2,6 +2,7 @@ package io.github.crmapache.amazingcodex.search
 
 import io.github.crmapache.amazingcodex.codex.CodexOneShot
 import io.github.crmapache.amazingcodex.codex.CodexPreferences
+import io.github.crmapache.amazingcodex.codex.OneOffAnswer
 import io.github.crmapache.amazingcodex.codex.StartingChoice
 import java.io.File
 import java.nio.file.Path
@@ -168,7 +169,7 @@ Best match first, at most ten, and none at all - {"hits": []} - when nothing gen
      * failure worth saying rather than an empty list.
      */
     internal fun parse(text: String): List<AiHit>? {
-        val answer = objectIn(text) ?: return null
+        val answer = OneOffAnswer.objectIn(text) ?: return null
         val hits = answer["hits"]?.let { runCatching { it.jsonArray }.getOrNull() } ?: return null
         return hits.mapNotNull { element ->
             val hit = element as? JsonObject ?: return@mapNotNull null
@@ -176,14 +177,6 @@ Best match first, at most ten, and none at all - {"hits": []} - when nothing gen
             val uuid = hit.string("uuid") ?: return@mapNotNull null
             AiHit(conversation.trim(), uuid.trim(), hit.string("reason").orEmpty().trim())
         }
-    }
-
-    /** The first JSON object inside a text - whatever the model wrapped it in. */
-    private fun objectIn(text: String): JsonObject? {
-        val start = text.indexOf('{')
-        val end = text.lastIndexOf('}')
-        if (start < 0 || end <= start) return null
-        return runCatching { Json.parseToJsonElement(text.substring(start, end + 1)).jsonObject }.getOrNull()
     }
 
     private fun JsonObject.string(name: String): String? = (this[name] as? JsonPrimitive)?.contentOrNull
