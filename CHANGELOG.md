@@ -5,6 +5,10 @@ Marketplace and the IDE's update dialog show, so every release lists only its ow
 
 ## [Unreleased]
 
+## [0.3.7] - 2026-12-07
+
+- Changed: a small internal update with no visible effect. To list the files a turn changed under its answer, the plugin keeps git snapshots of the project in a folder of its own, apart from your repository. New tests now check that keeping directly: a lock left behind by an interrupted git does not block the next snapshot, snapshots of projects not opened for two weeks are cleared away, a file over 8 MB is skipped without upsetting the files read after it, and a git that is missing or never answers is given up on after its time limit. The plugin's own code is unchanged. The plugin works exactly as before.
+
 ## [0.3.6] - 2026-12-04
 
 - Changed: a small internal cleanup with no visible effect. Two features ask Codex a one-off question in the background: the search through your conversations with AI, and writing a new scenario from a sentence. Each of them read Codex's answer with its own copy of the same code; they now share one, so both read the answer the same way, and new tests check that reading on its own. The plugin works exactly as before.
@@ -211,7 +215,8 @@ Marketplace and the IDE's update dialog show, so every release lists only its ow
 - Added: search, prompt improvement, conversation titles and scenario writing run as short-lived,
   read-only Codex threads that leave nothing in the history.
 
-[Unreleased]: https://github.com/crmapache/amazing-codex/compare/0.3.6...HEAD
+[Unreleased]: https://github.com/crmapache/amazing-codex/compare/0.3.7...HEAD
+[0.3.7]: https://github.com/crmapache/amazing-codex/compare/0.3.6...0.3.7
 [0.3.6]: https://github.com/crmapache/amazing-codex/compare/0.3.5...0.3.6
 [0.3.5]: https://github.com/crmapache/amazing-codex/compare/0.3.4...0.3.5
 [0.3.4]: https://github.com/crmapache/amazing-codex/compare/0.3.3...0.3.4
