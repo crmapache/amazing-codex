@@ -1,5 +1,6 @@
 package io.github.crmapache.amazingcodex.editor
 
+import io.github.crmapache.amazingcodex.codex.text
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -384,8 +385,6 @@ internal object ChangeRevert {
             else -> null
         }
     }
-
-    private fun JsonObject.text(key: String): String = (this[key] as? JsonPrimitive)?.contentOrNull ?: ""
 
     /**
      * What happened, to every client watching the conversation - and into its journal, so a reload keeps it.
