@@ -5,6 +5,10 @@ Marketplace and the IDE's update dialog show, so every release lists only its ow
 
 ## [Unreleased]
 
+## [0.3.9] - 2026-12-11
+
+- Changed: a small internal update with no visible effect. The statistics tab gets everything it shows from the IDE in one message: the days of work, where the tokens went by project, the tokens by the hour and the achievements. New tests now check that message on its own: a figure that is zero is left out, the days of every project are folded into one, a project known only from the conversations Codex keeps on disk is still in the list, and a tier once earned keeps the moment it was reached. The plugin's own code is unchanged. The plugin works exactly as before.
+
 ## [0.3.8] - 2026-12-09
 
 - Changed: a small internal cleanup with no visible effect. Eight places in the plugin read a text field out of the conversation's events or the panel's messages: the statistics, the list of files a turn changed and the undoing of those changes, the scenario runs and the debug report. Each did it with its own copy of the same code, under three different names; they now share one, which reads a missing or unexpected field as empty, just as every copy did. New tests check that reading on its own. The plugin works exactly as before.
@@ -219,7 +223,8 @@ Marketplace and the IDE's update dialog show, so every release lists only its ow
 - Added: search, prompt improvement, conversation titles and scenario writing run as short-lived,
   read-only Codex threads that leave nothing in the history.
 
-[Unreleased]: https://github.com/crmapache/amazing-codex/compare/0.3.8...HEAD
+[Unreleased]: https://github.com/crmapache/amazing-codex/compare/0.3.9...HEAD
+[0.3.9]: https://github.com/crmapache/amazing-codex/compare/0.3.8...0.3.9
 [0.3.8]: https://github.com/crmapache/amazing-codex/compare/0.3.7...0.3.8
 [0.3.7]: https://github.com/crmapache/amazing-codex/compare/0.3.6...0.3.7
 [0.3.6]: https://github.com/crmapache/amazing-codex/compare/0.3.5...0.3.6
