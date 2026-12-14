@@ -5,6 +5,10 @@ Marketplace and the IDE's update dialog show, so every release lists only its ow
 
 ## [Unreleased]
 
+## [0.3.10] - 2026-12-14
+
+- Changed: a small maintenance update with no visible effect. The relay server that passes messages between the IDE and a paired phone now requires the latest release of the WebSocket library it runs on. That release closes published security advisories about ways a malicious client could make a relay run out of memory or crash. The relay at relay-codex.mzpizote.com is rebuilt with it; if you run a relay of your own, rebuild it from this version. The plugin and the phone client are unchanged and work exactly as before.
+
 ## [0.3.9] - 2026-12-11
 
 - Changed: a small internal update with no visible effect. The statistics tab gets everything it shows from the IDE in one message: the days of work, where the tokens went by project, the tokens by the hour and the achievements. New tests now check that message on its own: a figure that is zero is left out, the days of every project are folded into one, a project known only from the conversations Codex keeps on disk is still in the list, and a tier once earned keeps the moment it was reached. The plugin's own code is unchanged. The plugin works exactly as before.
@@ -223,7 +227,8 @@ Marketplace and the IDE's update dialog show, so every release lists only its ow
 - Added: search, prompt improvement, conversation titles and scenario writing run as short-lived,
   read-only Codex threads that leave nothing in the history.
 
-[Unreleased]: https://github.com/crmapache/amazing-codex/compare/0.3.9...HEAD
+[Unreleased]: https://github.com/crmapache/amazing-codex/compare/0.3.10...HEAD
+[0.3.10]: https://github.com/crmapache/amazing-codex/compare/0.3.9...0.3.10
 [0.3.9]: https://github.com/crmapache/amazing-codex/compare/0.3.8...0.3.9
 [0.3.8]: https://github.com/crmapache/amazing-codex/compare/0.3.7...0.3.8
 [0.3.7]: https://github.com/crmapache/amazing-codex/compare/0.3.6...0.3.7
