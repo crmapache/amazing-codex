@@ -9,7 +9,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
 /**
- * What a one-off run answered (AiSearch, ScenarioAuthor).
+ * What a one-off run answered (AiSearch, ScenarioAuthor, PromptImprover).
  *
  * The run (CodexOneShot) hands back the model's text, and the text is asked to be JSON but read as a
  * person would read it. The reads live here once, so the runs read the answer the same way and the next
@@ -49,5 +49,16 @@ internal object OneOffAnswer {
         val end = text.lastIndexOf('}')
         if (start < 0 || end <= start) return null
         return runCatching { Json.parseToJsonElement(text.substring(start, end + 1)).jsonObject }.getOrNull()
+    }
+
+    /**
+     * A failed run as one line for the strip it is read in (the prompt rewrite, the model search). The CLI
+     * can be verbose when it is unhappy - a stack of a rate limit, a whole usage page - and none of that
+     * fits there: the first line that says anything, cut to [limit] with an ellipsis, and [fallback] when
+     * no line does.
+     */
+    fun shortError(message: String, fallback: String, limit: Int): String {
+        val line = message.lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() } ?: fallback
+        return if (line.length > limit) "${line.take(limit)}…" else line
     }
 }
