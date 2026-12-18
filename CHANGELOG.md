@@ -5,6 +5,10 @@ Marketplace and the IDE's update dialog show, so every release lists only its ow
 
 ## [Unreleased]
 
+## [0.3.12] - 2026-12-18
+
+- Changed: a small internal update with no visible effect. Voice input listens in the language picked in its settings, and that choice goes to Deepgram as a language code. New tests now check the list of languages the settings offer: a saved choice is used only while the list still offers it, and anything else, including no choice at all, is heard as English; every language is listed once, in a fixed order, under a code written the way Deepgram takes it, with its own name and its English one. The plugin's own code is unchanged. The plugin works exactly as before.
+
 ## [0.3.11] - 2026-12-16
 
 - Changed: a small internal cleanup with no visible effect. When rewriting a prompt or a search by the model fails, the panel shows what Codex said as a single line, cut short if it runs long. The two features did this with their own copies of the same code; they now share one, and each keeps its own length limit and its own message for a failure that came with no words. New tests check that shortening on its own. The plugin works exactly as before.
@@ -231,7 +235,8 @@ Marketplace and the IDE's update dialog show, so every release lists only its ow
 - Added: search, prompt improvement, conversation titles and scenario writing run as short-lived,
   read-only Codex threads that leave nothing in the history.
 
-[Unreleased]: https://github.com/crmapache/amazing-codex/compare/0.3.11...HEAD
+[Unreleased]: https://github.com/crmapache/amazing-codex/compare/0.3.12...HEAD
+[0.3.12]: https://github.com/crmapache/amazing-codex/compare/0.3.11...0.3.12
 [0.3.11]: https://github.com/crmapache/amazing-codex/compare/0.3.10...0.3.11
 [0.3.10]: https://github.com/crmapache/amazing-codex/compare/0.3.9...0.3.10
 [0.3.9]: https://github.com/crmapache/amazing-codex/compare/0.3.8...0.3.9
