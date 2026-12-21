@@ -5,6 +5,10 @@ Marketplace and the IDE's update dialog show, so every release lists only its ow
 
 ## [Unreleased]
 
+## [0.3.13] - 2026-12-21
+
+- Changed: a small maintenance update with no visible effect. The relay server that passes messages between the IDE and a paired phone now requires the latest release of the WebSocket library it runs on, 8.23.4. That release closes two published security advisories. One of them concerns a relay directly: a client that sent a message in a great many tiny pieces could keep the relay busy for seconds at a time, and everybody else's messages waited; the other is about compressed messages, which the relay does not accept. The relay at relay-codex.mzpizote.com is rebuilt with it; if you run a relay of your own, rebuild it from this version. The plugin and the phone client are unchanged and work exactly as before.
+
 ## [0.3.12] - 2026-12-18
 
 - Changed: a small internal update with no visible effect. Voice input listens in the language picked in its settings, and that choice goes to Deepgram as a language code. New tests now check the list of languages the settings offer: a saved choice is used only while the list still offers it, and anything else, including no choice at all, is heard as English; every language is listed once, in a fixed order, under a code written the way Deepgram takes it, with its own name and its English one. The plugin's own code is unchanged. The plugin works exactly as before.
@@ -235,7 +239,8 @@ Marketplace and the IDE's update dialog show, so every release lists only its ow
 - Added: search, prompt improvement, conversation titles and scenario writing run as short-lived,
   read-only Codex threads that leave nothing in the history.
 
-[Unreleased]: https://github.com/crmapache/amazing-codex/compare/0.3.12...HEAD
+[Unreleased]: https://github.com/crmapache/amazing-codex/compare/0.3.13...HEAD
+[0.3.13]: https://github.com/crmapache/amazing-codex/compare/0.3.12...0.3.13
 [0.3.12]: https://github.com/crmapache/amazing-codex/compare/0.3.11...0.3.12
 [0.3.11]: https://github.com/crmapache/amazing-codex/compare/0.3.10...0.3.11
 [0.3.10]: https://github.com/crmapache/amazing-codex/compare/0.3.9...0.3.10
