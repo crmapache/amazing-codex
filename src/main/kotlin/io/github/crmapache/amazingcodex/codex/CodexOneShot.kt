@@ -6,9 +6,7 @@ import io.github.crmapache.amazingcodex.feedback.DiagnosticsLog
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -286,16 +284,6 @@ internal object CodexOneShot {
         }
         else -> null
     }
-
-    /** The text of a JSON answer, from the first brace to the last - models do add a sentence around it. */
-    fun jsonOf(text: String): String? {
-        val start = text.indexOf('{')
-        val end = text.lastIndexOf('}')
-        return if (start >= 0 && end > start) text.substring(start, end + 1) else null
-    }
-
-    @Suppress("unused")
-    private fun primitive(value: JsonElement?): String? = (value as? JsonPrimitive)?.content
 
     private const val DEFAULT_TIMEOUT_MS = 5 * 60 * 1000L
     private const val CONTROL_TIMEOUT_MS = 30_000L

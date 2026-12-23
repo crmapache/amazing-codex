@@ -393,24 +393,10 @@ internal class CodexAccounts {
      * there - it is a single relative path component, so the credential would be written into a folder
      * inside the person's repository.
      */
-    fun environmentFor(
-        accountId: String,
-        workingDirectory: String?,
-        /**
-         * A config directory of this process's own - see [AccountStore.usageProbeEnvironment]. Only for
-         * the one-off question about usage; a conversation is never launched this way.
-         */
-        probeConfigDir: String? = null,
-    ): AccountStore.Environment {
+    fun environmentFor(accountId: String, workingDirectory: String?): AccountStore.Environment {
         val base = CodexExecutable.rawEnvironment()
 
-        if (accountId.isEmpty()) {
-            return if (probeConfigDir == null) {
-                AccountStore.environmentFor(base, storeDir = null)
-            } else {
-                AccountStore.usageProbeEnvironment(base, storeDir = null, configDir = probeConfigDir)
-            }
-        }
+        if (accountId.isEmpty()) return AccountStore.environmentFor(base, storeDir = null)
 
         val account = state.account(accountId)
             ?: return refuse("no such account")
@@ -427,11 +413,7 @@ internal class CodexAccounts {
         // whole point: the alternative is running it as somebody else.
         if (!File(storeDir).isDirectory) return refuse("the store folder is gone")
 
-        return if (probeConfigDir == null) {
-            AccountStore.environmentFor(base, storeDir)
-        } else {
-            AccountStore.usageProbeEnvironment(base, storeDir, configDir = probeConfigDir)
-        }
+        return AccountStore.environmentFor(base, storeDir)
     }
 
     /**
@@ -459,15 +441,6 @@ internal class CodexAccounts {
             is AccountStore.Environment.Ready -> resolved.variables
             is AccountStore.Environment.Refused -> null
         }
-
-    /**
-     * The map for the one-off question about an account's usage: the drawer's own, as its conversations
-     * have it. Codex asks the server for the limits of the credential it holds, so there is no cache in a
-     * config directory to borrow another account's figures from and nothing to keep apart (see
-     * AccountStore.usageProbeEnvironment).
-     */
-    fun usageProbeVariables(accountId: String, workingDirectory: String?): Map<String, String>? =
-        variablesFor(accountId, workingDirectory)
 
     /**
      * Who this account really is, read off the credential in its drawer - the ordinary home's for the

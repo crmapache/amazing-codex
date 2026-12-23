@@ -13,7 +13,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
@@ -808,7 +807,4 @@ internal object CodexReplay {
         )?.let(lines::add)
         return lines
     }
-
-    @Suppress("unused")
-    private fun text(element: JsonElement?): String = AppServer.text(element)
 }

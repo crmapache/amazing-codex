@@ -132,43 +132,6 @@ internal object AccountStore {
         return Environment.Ready(variables)
     }
 
-    /**
-     * The environment for a one-off question about an account's usage: the same drawer, and a config
-     * directory of its own.
-     *
-     * The second half is what makes the answer trustworthy. Claude Code caches the usage figures it last
-     * fetched in `~/.claude.json`, stamped with the account named by that same shared file - so the cache
-     * reads as "mine" to a process of ANY account, and whenever a fetch does not come back the CLI
-     * answers out of it without saying so. Measured on this machine: with the shared file in place, three
-     * drawers belonging to three different subscriptions answered with one and the same weekly figure.
-     * With a config directory of its own there is nothing to borrow, so the answer is either this
-     * account's or an honest blank.
-     *
-     * Only for asking. A conversation must never run this way: the config directory also carries
-     * `projects/` with every transcript, the settings, the skills and the hooks (see the file header),
-     * and a turn taken there would be taken on a stranger's machine. This process asks one question and
-     * dies.
-     *
-     * The question "who is in this drawer" runs the same way, in a directory that lives for that one
-     * question (see CodexAccounts.identityOf): the CLI fills the file in with the account whose credential
-     * it has just used, and a directory nobody else writes to is the only place that answer is not
-     * somebody else's.
-     *
-     * The empty drawer for the default sign-in is deliberate and is the one case where an empty value is
-     * right: with a config directory of our own, "not set" would send the CLI looking for the credential
-     * inside that directory, where there is none. Empty means the drawer the CLI has always used - which
-     * is precisely whose figures this row wants. Wrong, it costs nothing worse than a blank: the process
-     * answers "not signed in" and no figure is drawn.
-     */
-    /**
-     * The environment for a question about an account's usage. The same as its conversations': Codex asks
-     * the server for the limits of the credential it holds, so there is no cache to borrow another
-     * account's figures from and nothing to isolate.
-     */
-    @Suppress("UNUSED_PARAMETER")
-    fun usageProbeEnvironment(base: Map<String, String>, storeDir: String?, configDir: String): Environment =
-        environmentFor(base, storeDir)
-
     fun refusalFor(storeDir: String): String? = when {
         storeDir.isBlank() -> "blank store directory"
         storeDir.contains('\u0000') -> "store directory contains a null character"

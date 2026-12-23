@@ -105,7 +105,7 @@ internal class ProjectUsage(
      *
      * An idle conversation cannot be asked that way: it will repeat the figure that arrived with its
      * last answer - and it may have worked yesterday. For the real one we go to the server, by a
-     * one-off lightweight ping (`--safe-mode`, no customizations) through [CodexControlPing].
+     * one-off process of its own (see [CodexControlPing]).
      *
      * A ping costs starting a process for a few seconds, so it does not go on every round but by a
      * threshold of its own: without work, usage grows only from a terminal or a browser - which is what
@@ -201,12 +201,9 @@ internal class ProjectUsage(
             workingDirectory,
             subtype = "get_usage",
             accountId = account,
-            // With a config directory of its own, and this is the whole difference between a figure and
-            // a rumour: sharing the CLI's own directory, a process that cannot reach the usage endpoint
-            // answers out of a cache belonging to whoever fetched last - measured here, three drawers of
-            // three different subscriptions reporting one weekly percentage. Isolated, there is nothing
-            // to borrow: the answer is this account's or blank (see AccountStore.usageProbeEnvironment).
-            isolated = true,
+            // In the same environment as the account's conversations. Codex keeps no cache of the figures: it
+            // asks the server for the limits of the credential the process holds, so the answer is this
+            // account's or an error, never a percentage another account left behind.
             onResult = onUsage,
             onError = { error -> thisLogger().info("Usage ping skipped: $error") },
         )

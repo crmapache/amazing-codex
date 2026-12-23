@@ -87,19 +87,6 @@ internal object CodexCli {
     }
 
     /**
-     * Text handed to the CLI through its standard input rather than as an argument.
-     *
-     * An argument is the wrong road for anything a person wrote: on Windows npm installs the CLI as a
-     * batch file, the platform runs it through cmd.exe, and both are line-based - a newline inside an
-     * argument ends the command there and the rest of the line never reaches the CLI, silently (the whole
-     * story is in CodexLaunch). Standard input has no such rule: it is bytes until it is closed.
-     *
-     * On a thread of its own because a pipe holds only so much - about sixty kilobytes on the usual
-     * systems. A draft longer than that would fill it and block the writer, while the reader on the other
-     * end is a process we have not started waiting for yet: both sides would stand still until the
-     * timeout. Closing the stream is what says "that is all" - without it the CLI waits for more.
-     */
-    /**
      * The same, waited for on the calling thread - for a short question whose answer the caller needs
      * right there (see CodexMcp.listConfigured). Null when it did not run or did not succeed.
      */
@@ -122,6 +109,19 @@ internal object CodexCli {
         }.getOrNull()?.takeIf { !it.isTimeout && it.exitCode == 0 }?.stdout
     }
 
+    /**
+     * Text handed to the CLI through its standard input rather than as an argument.
+     *
+     * An argument is the wrong road for anything a person wrote: on Windows npm installs the CLI as a
+     * batch file, the platform runs it through cmd.exe, and both are line-based - a newline inside an
+     * argument ends the command there and the rest of the line never reaches the CLI, silently (the whole
+     * story is in CodexLaunch). Standard input has no such rule: it is bytes until it is closed.
+     *
+     * On a thread of its own because a pipe holds only so much - about sixty kilobytes on the usual
+     * systems. A draft longer than that would fill it and block the writer, while the reader on the other
+     * end is a process we have not started waiting for yet: both sides would stand still until the
+     * timeout. Closing the stream is what says "that is all" - without it the CLI waits for more.
+     */
     private fun feed(handler: CapturingProcessHandler, input: String) {
         val stream = handler.processInput ?: return
 
