@@ -5,6 +5,10 @@ Marketplace and the IDE's update dialog show, so every release lists only its ow
 
 ## [Unreleased]
 
+## [0.3.14] - 2026-12-23
+
+- Changed: a small internal cleanup with no visible effect. The plugin grew out of one made for Claude Code, and a few pieces from that time had stayed in the code with nothing left to do: a way to ask about an account's usage limits from a settings folder set apart for the question, which Codex does not need and the plugin already ignored, a few helpers nothing called any more, and a check that could never be true. They are removed, and the notes in the code now describe how the limits are really asked for: with the account's own sign-in, the same way its conversations run. The plugin works exactly as before.
+
 ## [0.3.13] - 2026-12-21
 
 - Changed: a small maintenance update with no visible effect. The relay server that passes messages between the IDE and a paired phone now requires the latest release of the WebSocket library it runs on, 8.23.4. That release closes two published security advisories. One of them concerns a relay directly: a client that sent a message in a great many tiny pieces could keep the relay busy for seconds at a time, and everybody else's messages waited; the other is about compressed messages, which the relay does not accept. The relay at relay-codex.mzpizote.com is rebuilt with it; if you run a relay of your own, rebuild it from this version. The plugin and the phone client are unchanged and work exactly as before.
@@ -239,7 +243,8 @@ Marketplace and the IDE's update dialog show, so every release lists only its ow
 - Added: search, prompt improvement, conversation titles and scenario writing run as short-lived,
   read-only Codex threads that leave nothing in the history.
 
-[Unreleased]: https://github.com/crmapache/amazing-codex/compare/0.3.13...HEAD
+[Unreleased]: https://github.com/crmapache/amazing-codex/compare/0.3.14...HEAD
+[0.3.14]: https://github.com/crmapache/amazing-codex/compare/0.3.13...0.3.14
 [0.3.13]: https://github.com/crmapache/amazing-codex/compare/0.3.12...0.3.13
 [0.3.12]: https://github.com/crmapache/amazing-codex/compare/0.3.11...0.3.12
 [0.3.11]: https://github.com/crmapache/amazing-codex/compare/0.3.10...0.3.11
