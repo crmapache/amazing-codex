@@ -5,6 +5,10 @@ Marketplace and the IDE's update dialog show, so every release lists only its ow
 
 ## [Unreleased]
 
+## [0.3.15] - 2026-12-28
+
+- Changed: a small internal cleanup with no visible effect. Codex describes every change to a file as a diff, and the plugin reads that diff for two purposes: to show and count the changed lines, and to put a file back when you revert a turn or rewind a conversation. Each had its own copy of the same reading; they now share one, so the lines you see and the lines a revert takes out cannot be read differently. New tests check that reading on its own: a file that begins or ends empty, a last line without a line break, several changes in one file, and a diff that was cut short, which is never used to put a file back. The plugin works exactly as before.
+
 ## [0.3.14] - 2026-12-23
 
 - Changed: a small internal cleanup with no visible effect. The plugin grew out of one made for Claude Code, and a few pieces from that time had stayed in the code with nothing left to do: a way to ask about an account's usage limits from a settings folder set apart for the question, which Codex does not need and the plugin already ignored, a few helpers nothing called any more, and a check that could never be true. They are removed, and the notes in the code now describe how the limits are really asked for: with the account's own sign-in, the same way its conversations run. The plugin works exactly as before.
@@ -243,7 +247,8 @@ Marketplace and the IDE's update dialog show, so every release lists only its ow
 - Added: search, prompt improvement, conversation titles and scenario writing run as short-lived,
   read-only Codex threads that leave nothing in the history.
 
-[Unreleased]: https://github.com/crmapache/amazing-codex/compare/0.3.14...HEAD
+[Unreleased]: https://github.com/crmapache/amazing-codex/compare/0.3.15...HEAD
+[0.3.15]: https://github.com/crmapache/amazing-codex/compare/0.3.14...0.3.15
 [0.3.14]: https://github.com/crmapache/amazing-codex/compare/0.3.13...0.3.14
 [0.3.13]: https://github.com/crmapache/amazing-codex/compare/0.3.12...0.3.13
 [0.3.12]: https://github.com/crmapache/amazing-codex/compare/0.3.11...0.3.12
