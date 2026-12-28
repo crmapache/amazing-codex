@@ -23,29 +23,19 @@ internal object UnifiedDiff {
         data class Context(val text: String) : Line
     }
 
-    fun lines(diff: String): List<Line> {
-        val out = mutableListOf<Line>()
-        var oldLeft = 0
-        var newLeft = 0
-
-        for (raw in diff.lineSequence()) {
-            val header = HUNK_HEADER.find(raw)
-            if (header != null) {
-                oldLeft = header.groupValues[2].ifEmpty { "1" }.toInt()
-                newLeft = header.groupValues[4].ifEmpty { "1" }.toInt()
-                out += Line.Hunk(header.groupValues[3].toInt())
-                continue
+    fun lines(diff: String): List<Line> = rows(diff).mapNotNull { row ->
+        when (row) {
+            is Row.Header -> Line.Hunk(row.newStart)
+            is Row.Body -> {
+                val text = row.raw.substring(1)
+                when (row.raw.first()) {
+                    '+' -> Line.Added(text)
+                    '-' -> Line.Removed(text)
+                    else -> Line.Context(text)
+                }
             }
-            if (oldLeft <= 0 && newLeft <= 0) continue
-
-            when {
-                raw.startsWith("+") -> { out += Line.Added(raw.substring(1)); newLeft-- }
-                raw.startsWith("-") -> { out += Line.Removed(raw.substring(1)); oldLeft-- }
-                raw.startsWith(" ") -> { out += Line.Context(raw.substring(1)); oldLeft--; newLeft-- }
-                // "\ No newline at end of file" and the like: a note about the file, not a line of it.
-            }
+            is Row.Note, Row.CutShort -> null
         }
-        return out
     }
 
     /**
@@ -60,51 +50,76 @@ internal object UnifiedDiff {
      */
     fun patch(diff: String): List<ChangeRevert.Hunk>? {
         val hunks = mutableListOf<ChangeRevert.Hunk>()
-        var lines: MutableList<String>? = null
-        var oldStart = 0
-        var newStart = 0
+        var body = mutableListOf<String>()
+        for (row in rows(diff)) {
+            when (row) {
+                is Row.Header -> {
+                    body = mutableListOf()
+                    hunks += ChangeRevert.Hunk(
+                        newStart = if (row.newCount == 0) row.newStart + 1 else row.newStart,
+                        lines = body,
+                        oldStart = if (row.oldCount == 0) row.oldStart + 1 else row.oldStart,
+                    )
+                }
+                is Row.Body -> body += row.raw
+                is Row.Note -> body += row.raw
+                Row.CutShort -> return null
+            }
+        }
+        return hunks
+    }
+
+    /** What a diff is made of, in its own order and its own words - what [lines] and [patch] are both told from. */
+    private sealed interface Row {
+        data class Header(val oldStart: Int, val oldCount: Int, val newStart: Int, val newCount: Int) : Row
+
+        /** A line of a hunk, its mark still on it. */
+        data class Body(val raw: String) : Row
+
+        /** `\ No newline at end of file` right after a line of a hunk: a note about that line, not a line. */
+        data class Note(val raw: String) : Row
+
+        /** The hunk before this holds fewer lines than its header promised. */
+        data object CutShort : Row
+    }
+
+    private fun rows(diff: String): List<Row> = buildList {
         var oldLeft = 0
         var newLeft = 0
-        // The last row read was a line of a hunk - what a "\ No newline" note can belong to.
+        // The last thing read was a line of a hunk - what a "\ No newline" note can belong to.
         var afterLine = false
 
-        fun close(): Boolean {
-            val body = lines ?: return true
-            if (oldLeft > 0 || newLeft > 0) return false
-            hunks += ChangeRevert.Hunk(newStart, body.toList(), oldStart)
-            return true
+        fun closeHunk() {
+            if (oldLeft > 0 || newLeft > 0) add(Row.CutShort)
         }
 
         for (raw in diff.lineSequence()) {
-            val header = HUNK_HEADER.find(raw)
+            val header = HUNK_HEADER.find(raw)?.groupValues
             if (header != null) {
-                if (!close()) return null
-                oldLeft = header.groupValues[2].ifEmpty { "1" }.toInt()
-                newLeft = header.groupValues[4].ifEmpty { "1" }.toInt()
-                oldStart = header.groupValues[1].toInt().let { if (oldLeft == 0) it + 1 else it }
-                newStart = header.groupValues[3].toInt().let { if (newLeft == 0) it + 1 else it }
-                lines = mutableListOf()
+                closeHunk()
+                oldLeft = header[2].ifEmpty { "1" }.toInt()
+                newLeft = header[4].ifEmpty { "1" }.toInt()
+                add(Row.Header(header[1].toInt(), oldLeft, header[3].toInt(), newLeft))
                 afterLine = false
                 continue
             }
-            val body = lines ?: continue
             if (raw.startsWith("\\") && afterLine) {
-                body += raw
+                add(Row.Note(raw))
                 afterLine = false
                 continue
             }
             afterLine = false
             if (oldLeft <= 0 && newLeft <= 0) continue
-            when {
-                raw.startsWith("+") -> newLeft--
-                raw.startsWith("-") -> oldLeft--
-                raw.startsWith(" ") -> { oldLeft--; newLeft-- }
+            when (raw.firstOrNull()) {
+                '+' -> newLeft--
+                '-' -> oldLeft--
+                ' ' -> { oldLeft--; newLeft-- }
                 else -> continue
             }
-            body += raw
+            add(Row.Body(raw))
             afterLine = true
         }
-        return if (close()) hunks else null
+        closeHunk()
     }
 
     private val HUNK_HEADER = Regex("""^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@""")

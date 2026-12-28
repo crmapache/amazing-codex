@@ -9,6 +9,7 @@ paths:
   - "src/test/kotlin/io/github/crmapache/amazingcodex/editor/ChangeRevertTest.kt"
   - "src/main/kotlin/io/github/crmapache/amazingcodex/editor/LineDiff.kt"
   - "src/main/kotlin/io/github/crmapache/amazingcodex/codex/UnifiedDiff.kt"
+  - "src/test/kotlin/io/github/crmapache/amazingcodex/codex/UnifiedDiffTest.kt"
   - "src/main/kotlin/io/github/crmapache/amazingcodex/codex/TurnFiles.kt"
   - "src/test/kotlin/io/github/crmapache/amazingcodex/codex/TurnFilesTest.kt"
   - "src/main/kotlin/io/github/crmapache/amazingcodex/codex/PutBack.kt"
@@ -35,7 +36,7 @@ paths:
   Карточка правки уже несёт его во входе (`unified_diff`, `CodexDialect.editInput`), а каждый файл патча отвечает
   своим результатом со структурной половиной `{filePath, type: create|update|delete, movedFrom?}`
   (`CodexDialect.fileHalf`, `resultLines`). Хунки панель берёт из диффа карточки тем же разбором, что и сама
-  карточка (`unifiedPatch` рядом с `unifiedLines` в `feed/tools.ts`, близнец на стороне IDE - `UnifiedDiff.patch`),
+  карточка (`unifiedPatch` рядом с `unifiedLines` в `feed/tools.ts`, близнец на стороне IDE - `UnifiedDiff.patch`, держит его `UnifiedDiffTest`),
   но с пометками `\ No newline at end of file`: без них откат не вернул бы файлу его последнюю строку. Начало
   пустой стороны (`@@ -0,0 +1,2 @@`) читается как строка, с которой сторона начинается, как у хунков CLI.
 - **Третьей копии диффа нет.** В половину дифф не кладётся (`structuredPatch` форк не шлёт): он едет в каждом
