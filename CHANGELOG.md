@@ -5,6 +5,10 @@ Marketplace and the IDE's update dialog show, so every release lists only its ow
 
 ## [Unreleased]
 
+## [0.3.16] - 2026-12-30
+
+- Changed: a small internal cleanup with no visible effect. When you add an MCP server, the form has one line for its command, while Codex takes the command as separate words, so the plugin splits the line itself. That step now stands apart from running Codex, and new tests check it on its own: a path with spaces in quotes stays one word, an empty argument in quotes is kept, a backslash in a Windows path is left alone, and an address is passed to Codex as an address, not as a command. The plugin works exactly as before.
+
 ## [0.3.15] - 2026-12-28
 
 - Changed: a small internal cleanup with no visible effect. Codex describes every change to a file as a diff, and the plugin reads that diff for two purposes: to show and count the changed lines, and to put a file back when you revert a turn or rewind a conversation. Each had its own copy of the same reading; they now share one, so the lines you see and the lines a revert takes out cannot be read differently. New tests check that reading on its own: a file that begins or ends empty, a last line without a line break, several changes in one file, and a diff that was cut short, which is never used to put a file back. The plugin works exactly as before.
@@ -247,7 +251,8 @@ Marketplace and the IDE's update dialog show, so every release lists only its ow
 - Added: search, prompt improvement, conversation titles and scenario writing run as short-lived,
   read-only Codex threads that leave nothing in the history.
 
-[Unreleased]: https://github.com/crmapache/amazing-codex/compare/0.3.15...HEAD
+[Unreleased]: https://github.com/crmapache/amazing-codex/compare/0.3.16...HEAD
+[0.3.16]: https://github.com/crmapache/amazing-codex/compare/0.3.15...0.3.16
 [0.3.15]: https://github.com/crmapache/amazing-codex/compare/0.3.14...0.3.15
 [0.3.14]: https://github.com/crmapache/amazing-codex/compare/0.3.13...0.3.14
 [0.3.13]: https://github.com/crmapache/amazing-codex/compare/0.3.12...0.3.13
