@@ -13,10 +13,7 @@ import kotlinx.serialization.json.JsonArray
  */
 internal object CodexMcp {
 
-    /**
-     * Adding a server. A command is split into words the way a shell would split what a person typed into
-     * the form - `npx -y @scope/server` is three words - and goes after `--`; an address goes as `--url`.
-     */
+    /** Adding a server, as [addArguments] words it for `codex mcp add`. */
     fun add(
         workingDirectory: String?,
         name: String,
@@ -25,8 +22,20 @@ internal object CodexMcp {
         onResult: (String) -> Unit,
         onError: (String) -> Unit,
     ) {
+        CodexCli.run(workingDirectory, addArguments(name, commandOrUrl, transport), onError = onError) { output ->
+            forget()
+            onResult(output.trim().ifEmpty { "Added $name." })
+        }
+    }
+
+    /**
+     * The command line that adds a server. A command is split into words the way a shell would split what a
+     * person typed into the form - `npx -y @scope/server` is three words - and goes after `--`; an address goes
+     * as `--url`.
+     */
+    internal fun addArguments(name: String, commandOrUrl: String, transport: String?): List<String> {
         val isUrl = transport == "http" || transport == "sse" || commandOrUrl.startsWith("http://") || commandOrUrl.startsWith("https://")
-        val args = buildList {
+        return buildList {
             add("mcp")
             add("add")
             add(name)
@@ -37,11 +46,6 @@ internal object CodexMcp {
                 add("--")
                 addAll(words(commandOrUrl))
             }
-        }
-
-        CodexCli.run(workingDirectory, args, onError = onError) { output ->
-            forget()
-            onResult(output.trim().ifEmpty { "Added $name." })
         }
     }
 
@@ -74,7 +78,10 @@ internal object CodexMcp {
 
     private const val CACHE_MS = 5_000L
 
-    /** A command line split into words by the shell's quoting rules - enough for what a form is given. */
+    /**
+     * A command line split into words by the shell's quoting rules - enough for what a form is given. A backslash
+     * is a character like any other: the form is filled in on Windows too, where it stands in every path.
+     */
     internal fun words(command: String): List<String> {
         val words = mutableListOf<String>()
         val current = StringBuilder()
