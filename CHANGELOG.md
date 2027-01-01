@@ -5,6 +5,10 @@ Marketplace and the IDE's update dialog show, so every release lists only its ow
 
 ## [Unreleased]
 
+## [0.3.17] - 2027-01-01
+
+- Fixed: a request to Codex could be left without an answer if it was made at the very moment the plugin was stopping that Codex process, for example to restart a conversation after you added an MCP server. Whatever had asked then waited out its own time limit, up to a minute, instead of hearing at once that the process was gone. Now every request gets exactly one answer, also when Codex stops or crashes in the middle of it. The moment is a very short one: this was found by reading the code and seen only in a test made for it, so you have most likely never met it. Everything else works exactly as before.
+
 ## [0.3.16] - 2026-12-30
 
 - Changed: a small internal cleanup with no visible effect. When you add an MCP server, the form has one line for its command, while Codex takes the command as separate words, so the plugin splits the line itself. That step now stands apart from running Codex, and new tests check it on its own: a path with spaces in quotes stays one word, an empty argument in quotes is kept, a backslash in a Windows path is left alone, and an address is passed to Codex as an address, not as a command. The plugin works exactly as before.
@@ -251,7 +255,8 @@ Marketplace and the IDE's update dialog show, so every release lists only its ow
 - Added: search, prompt improvement, conversation titles and scenario writing run as short-lived,
   read-only Codex threads that leave nothing in the history.
 
-[Unreleased]: https://github.com/crmapache/amazing-codex/compare/0.3.16...HEAD
+[Unreleased]: https://github.com/crmapache/amazing-codex/compare/0.3.17...HEAD
+[0.3.17]: https://github.com/crmapache/amazing-codex/compare/0.3.16...0.3.17
 [0.3.16]: https://github.com/crmapache/amazing-codex/compare/0.3.15...0.3.16
 [0.3.15]: https://github.com/crmapache/amazing-codex/compare/0.3.14...0.3.15
 [0.3.14]: https://github.com/crmapache/amazing-codex/compare/0.3.13...0.3.14
