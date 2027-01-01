@@ -22,7 +22,6 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
-import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 
@@ -176,10 +175,14 @@ internal class AppServer(
             onError = { error ->
                 DiagnosticsLog.note(DiagnosticsLog.AGENT, "codex app-server refused the handshake: ${error.message}")
                 onDiagnostic("Codex refused to start a session: ${error.message}")
-                val queued = synchronized(held) { held.toList().also { held.clear() } }
-                // The held requests carry their own error handlers inside; running them now with the
-                // server marked broken fails each one at once rather than leaving it waiting.
-                initialized = true
+                // Said under the same lock the requests are held under: one asked in between would be put
+                // on a list nobody comes back to.
+                val queued = synchronized(held) {
+                    initialized = true
+                    held.toList().also { held.clear() }
+                }
+                // The held requests carry their own error handlers inside: let go of now, each fails at
+                // once - here or in the stop below - rather than staying behind unanswered.
                 queued.forEach { it() }
                 stop()
             },
@@ -296,11 +299,22 @@ internal class AppServer(
         )
     }
 
+    /**
+     * Every open question is told [error] - the process it was asked is gone, or is being let go of.
+     *
+     * Each is taken out by its own id, the way an answer or a timeout takes it. Copied and cleared as a whole,
+     * the list lost a question put on it in between, and its caller waited out a limit of their own for a
+     * process that was no longer there; one answered in that same moment was told twice. A question too late
+     * for this pass finds no process to write to, and hears it from [request].
+     *
+     * The questions held back behind the handshake are not touched here: the handshake is one of the open
+     * questions itself, and its failure lets them go, each with an error of its own (see [start]).
+     */
     private fun failEverything(error: RpcError) {
-        val pending = waiting.values.toList()
-        waiting.clear()
-        pending.forEach { runCatching { it.onError(error) } }
-        synchronized(held) { held.clear() }
+        for (id in waiting.keys) {
+            val request = waiting.remove(id) ?: continue
+            runCatching { request.onError(error) }
+        }
     }
 
     private fun write(payload: String): Boolean {
@@ -421,7 +435,5 @@ internal class AppServer(
             (element as? JsonPrimitive)?.contentOrNull?.toDoubleOrNull()?.toLong()
 
         fun stringOf(element: JsonElement?): String? = (element as? JsonPrimitive)?.contentOrNull
-
-        fun primitive(element: JsonElement?): String? = element?.jsonPrimitive?.contentOrNull
     }
 }
